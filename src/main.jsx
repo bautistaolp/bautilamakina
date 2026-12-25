@@ -25,6 +25,12 @@ function App() {
   const [photos, setPhotos] = useState([]);
 const [photosLoading, setPhotosLoading] = useState(false);
 const [photoUploading, setPhotoUploading] = useState(false);
+  const [adminEmail, setAdminEmail] = useState("");
+const [adminPassword, setAdminPassword] = useState("");
+const [showAdminLogin, setShowAdminLogin] = useState(false);
+const [adminLoading, setAdminLoading] = useState(false);
+
+const isAdmin = session?.user?.app_metadata?.role === "admin";
 
   const countdown = useMemo(() => {
     const distance = Math.max(0, EVENT_DATE.getTime() - now);
@@ -97,6 +103,55 @@ const [photoUploading, setPhotoUploading] = useState(false);
     setMessage({ type, text });
     window.setTimeout(() => setMessage({ type: "", text: "" }), 5000);
   }
+  async function adminLogin(e) {
+  e.preventDefault();
+  setAdminLoading(true);
+
+  const { data, error } = await supabase.auth.signInWithPassword({
+    email: adminEmail,
+    password: adminPassword
+  });
+
+  setAdminLoading(false);
+
+  if (error) {
+    return showMessage("error", "Correo o contraseña incorrectos.");
+  }
+
+  if (data.user.app_metadata?.role !== "admin") {
+    await supabase.auth.signOut();
+    return showMessage("error", "No tenés permisos de administrador.");
+  }
+
+  setAdminPassword("");
+  setShowAdminLogin(false);
+  showMessage("success", "Modo administrador activado.");
+}
+
+async function adminLogout() {
+  await supabase.auth.signOut();
+  setShowAdminLogin(false);
+  setAdminPassword("");
+  showMessage("success", "Sesión cerrada.");
+}
+
+async function deletePhoto(fileName) {
+  if (!isAdmin) return;
+
+  const confirmed = window.confirm("¿Seguro que querés eliminar esta foto?");
+  if (!confirmed) return;
+
+  const { error } = await supabase.storage
+    .from("fotos.")
+    .remove([fileName]);
+
+  if (error) {
+    return showMessage("error", "No se pudo eliminar la foto.");
+  }
+
+  showMessage("success", "Foto eliminada correctamente.");
+  await loadPhotos();
+}
   async function loadPhotos() {
   if (!supabase) return;
 
@@ -321,7 +376,44 @@ useEffect(() => {
 
       <section className="gallery-section section-pad">
   <div className="section-kicker">05 / RECUERDOS</div>
+<div className="admin-controls">
+  {isAdmin ? (
+    <button type="button" onClick={adminLogout}>
+      CERRAR SESIÓN ADMIN
+    </button>
+  ) : (
+    <button
+      type="button"
+      onClick={() => setShowAdminLogin(!showAdminLogin)}
+    >
+      {showAdminLogin ? "CANCELAR" : "ADMINISTRADOR"}
+    </button>
+  )}
 
+  {showAdminLogin && !isAdmin && (
+    <form onSubmit={adminLogin} className="admin-login">
+      <input
+        type="email"
+        placeholder="Tu correo"
+        value={adminEmail}
+        onChange={e => setAdminEmail(e.target.value)}
+        required
+      />
+
+      <input
+        type="password"
+        placeholder="Tu contraseña"
+        value={adminPassword}
+        onChange={e => setAdminPassword(e.target.value)}
+        required
+      />
+
+      <button type="submit" disabled={adminLoading}>
+        {adminLoading ? "INGRESANDO..." : "INICIAR SESIÓN"}
+      </button>
+    </form>
+  )}
+</div>
   <div className="gallery-heading">
     <h2>ALGUNOS<br/><em>MOMENTOS.</em></h2>
     <p>Compartamos las fotos de esta juntada.</p>
@@ -350,8 +442,18 @@ useEffect(() => {
     <div className="gallery-grid">
       {photos.map(photo => (
         <div className="gallery-photo" key={photo.name}>
-          <img src={photo.url} alt="Foto de la juntada" loading="lazy"/>
-        </div>
+  <img src={photo.url} alt="Foto de la juntada" loading="lazy"/>
+
+  {isAdmin && (
+    <button
+      type="button"
+      onClick={() => deletePhoto(photo.name)}
+      className="delete-photo-button"
+    >
+      ELIMINAR FOTO
+    </button>
+  )}
+</div>
       ))}
     </div>
   )}
