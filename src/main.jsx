@@ -103,7 +103,7 @@ const [photoUploading, setPhotoUploading] = useState(false);
   setPhotosLoading(true);
 
   const { data, error } = await supabase.storage
-    .from("fotos")
+    .from("fotos.")
     .list("", {
       limit: 100,
       sortBy: { column: "created_at", order: "desc" }
@@ -116,7 +116,7 @@ const [photoUploading, setPhotoUploading] = useState(false);
       .filter(file => file.name && !file.name.startsWith("."))
       .map(file => ({
         name: file.name,
-        url: supabase.storage.from("fotos").getPublicUrl(file.name).data.publicUrl
+        url: supabase.storage.from("fotos.").getPublicUrl(file.name).data.publicUrl
       }));
 
     setPhotos(loadedPhotos);
@@ -149,7 +149,7 @@ async function uploadPhoto(e) {
   const fileName = `${Date.now()}-${crypto.randomUUID()}.${extension}`;
 
   const { error } = await supabase.storage
-    .from("fotos")
+    .from("fotos.")
     .upload(fileName, file, { contentType: file.type });
 
   setPhotoUploading(false);
