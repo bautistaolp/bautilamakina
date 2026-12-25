@@ -232,7 +232,6 @@ async function addSong(e) {
   showMessage("success", "¡Canción agregada!");
   await loadSongs();
 }
-}
 
 async function uploadPhoto(e) {
   const file = e.target.files?.[0];
