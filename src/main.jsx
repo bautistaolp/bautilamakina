@@ -514,12 +514,69 @@ useEffect(() => {
     </div>
   )}
 </section>
+      <section className="music-section section-pad" id="musica">
+  <div className="section-kicker">06 / LA PLAYLIST</div>
 
-      <section className="music-section section-pad">
-        <div className="section-kicker">06 / EL AMBIENTE</div>
-        <div className="music-card"><div className="music-art"><Music2 size={34}/><span>LQSE · 2026</span></div><div className="music-info"><span>LA BANDA SONORA</span><h3>QUE SUENE<br/>CUANDO QUIERAS.</h3><p>Agregá un audio propio o autorizado para acompañar la juntada.</p><audio id="event-audio" src="/music/tu-audio.mp3" preload="none" onCanPlay={() => setAudioReady(true)} onPause={() => setAudioPlaying(false)} /></div><button className="play-button" onClick={toggleAudio} aria-label={audioPlaying ? "Pausar música" : "Reproducir música"}>{audioPlaying ? <Pause fill="currentColor"/> : <Play fill="currentColor"/>}</button></div>
-        <p className="music-note">La música no se reproduce automáticamente. El archivo se agrega manualmente.</p>
-      </section>
+  <div className="music-heading">
+    <h2>¿QUÉ<br/><em>ESCUCHAMOS?</em></h2>
+    <p>Sumá canciones para la juntada. Entre todos armamos la playlist.</p>
+  </div>
+
+  <form className="song-form" onSubmit={addSong}>
+    <label htmlFor="song-title">CANCIÓN</label>
+    <input
+      id="song-title"
+      value={songTitle}
+      onChange={e => setSongTitle(e.target.value)}
+      placeholder="Nombre de la canción"
+      maxLength={120}
+      required
+    />
+
+    <label htmlFor="song-artist">ARTISTA</label>
+    <input
+      id="song-artist"
+      value={songArtist}
+      onChange={e => setSongArtist(e.target.value)}
+      placeholder="Nombre del artista"
+      maxLength={100}
+      required
+    />
+
+    <button
+      className="submit-button"
+      type="submit"
+      disabled={songSubmitting || !session}
+    >
+      {songSubmitting ? "AGREGANDO..." : "AGREGAR CANCIÓN"}
+      <Music2 size={16}/>
+    </button>
+  </form>
+
+  <div className="song-list">
+    {songsLoading ? (
+      <p className="empty-state">Cargando canciones...</p>
+    ) : songs.length === 0 ? (
+      <p className="empty-state">Todavía no hay canciones. ¡Agregá la primera!</p>
+    ) : (
+      songs.map((song, i) => (
+        <div className="song-row" key={song.id}>
+          <span className="song-number">
+            {String(i + 1).padStart(2, "0")}
+          </span>
+          <div>
+            <strong>{song.title}</strong>
+            <span>{song.artist}</span>
+          </div>
+        </div>
+      ))
+    )}
+  </div>
+
+  <p className="music-note">
+    Las canciones que agregues van a aparecer para todos.
+  </p>
+</section>
 
       <footer><a className="brand" href="#inicio">LQSE<span>.</span></a><p>UNA TARDE, UNA NOCHE Y BUENOS MOMENTOS.</p><span>26 · 12 · 2026</span></footer>
 
