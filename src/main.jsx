@@ -155,7 +155,7 @@ async function uploadPhoto(e) {
   setPhotoUploading(false);
 
   if (error) {
-    return showMessage("error", "No se pudo subir la foto. Intentá otra vez.");
+    return showMessage("error", `Error al subir: ${error.message}`);
   }
 
   showMessage("success", "¡Foto subida correctamente!");
