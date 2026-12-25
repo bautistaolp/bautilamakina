@@ -455,20 +455,6 @@ useEffect(() => {
         </div>
       ))}
     </div>
-          
-  {isAdmin && (
-    <button
-      type="button"
-      onClick={() => deletePhoto(photo.name)}
-      className="delete-photo-button"
-    >
-      ELIMINAR FOTO
-    </button>
-  )}
-</div>
-      ))}
-    </div>
-  )}
 </section>
 
       <section className="music-section section-pad">
