@@ -223,8 +223,9 @@ async function addSong(e) {
   setSongSubmitting(false);
 
   if (error) {
-    return showMessage("error", "No se pudo agregar la canción.");
-  }
+  console.error("Error al agregar canción:", error);
+  return showMessage("error", error.message);
+}
 
   setSongTitle("");
   setSongArtist("");
