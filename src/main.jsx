@@ -47,7 +47,7 @@ function App() {
       if (!current) {
         const { data, error } = await supabase.auth.signInAnonymously();
         if (error) {
-          if (active) setMessage({ type: "error", text: "No se pudo iniciar una sesión segura. Revisá que el acceso anónimo esté activado en Supabase." });
+          if (active) setMessage({ type: "error", text: `Error de Supabase: ${error.message}` });
           return;
         }
         if (active) setSession(data.session);
