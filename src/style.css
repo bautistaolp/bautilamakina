@@ -31,6 +31,20 @@
   aspect-ratio: 1 / 1;
 }
 
+  .delete-photo-button {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  background: #b3261e;
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: bold;
+  position: relative;
+  z-index: 10;
+}
+
 .gallery-photo img {
   display: block;
   width: 100%;
