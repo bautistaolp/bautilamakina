@@ -374,46 +374,49 @@ useEffect(() => {
         <p className="privacy-note">La lista muestra únicamente nombres y aportes. No se publican otros datos personales.</p>
       </section>
 
-      <section className="gallery-section section-pad">
+
+<section className="gallery-section section-pad">
   <div className="section-kicker">05 / RECUERDOS</div>
-<div className="admin-controls">
-  {isAdmin ? (
-    <button type="button" onClick={adminLogout}>
-      CERRAR SESIÓN ADMIN
-    </button>
-  ) : (
-    <button
-      type="button"
-      onClick={() => setShowAdminLogin(!showAdminLogin)}
-    >
-      {showAdminLogin ? "CANCELAR" : "ADMINISTRADOR"}
-    </button>
-  )}
 
-  {showAdminLogin && !isAdmin && (
-    <form onSubmit={adminLogin} className="admin-login">
-      <input
-        type="email"
-        placeholder="Tu correo"
-        value={adminEmail}
-        onChange={e => setAdminEmail(e.target.value)}
-        required
-      />
-
-      <input
-        type="password"
-        placeholder="Tu contraseña"
-        value={adminPassword}
-        onChange={e => setAdminPassword(e.target.value)}
-        required
-      />
-
-      <button type="submit" disabled={adminLoading}>
-        {adminLoading ? "INGRESANDO..." : "INICIAR SESIÓN"}
+  <div className="admin-controls">
+    {isAdmin ? (
+      <button type="button" onClick={adminLogout}>
+        CERRAR SESIÓN ADMIN
       </button>
-    </form>
-  )}
-</div>
+    ) : (
+      <button
+        type="button"
+        onClick={() => setShowAdminLogin(!showAdminLogin)}
+      >
+        {showAdminLogin ? "CANCELAR" : "ADMINISTRADOR"}
+      </button>
+    )}
+
+    {showAdminLogin && !isAdmin && (
+      <form onSubmit={adminLogin} className="admin-login">
+        <input
+          type="email"
+          placeholder="Tu correo"
+          value={adminEmail}
+          onChange={e => setAdminEmail(e.target.value)}
+          required
+        />
+
+        <input
+          type="password"
+          placeholder="Tu contraseña"
+          value={adminPassword}
+          onChange={e => setAdminPassword(e.target.value)}
+          required
+        />
+
+        <button type="submit" disabled={adminLoading}>
+          {adminLoading ? "INGRESANDO..." : "INICIAR SESIÓN"}
+        </button>
+      </form>
+    )}
+  </div>
+
   <div className="gallery-heading">
     <h2>ALGUNOS<br/><em>MOMENTOS.</em></h2>
     <p>Compartamos las fotos de esta juntada.</p>
@@ -442,7 +445,7 @@ useEffect(() => {
     <div className="gallery-grid">
       {photos.map(photo => (
         <div className="gallery-photo" key={photo.name}>
-  <img src={photo.url} alt="Foto de la juntada" loading="lazy"/>
+          <img src={photo.url} alt="Foto de la juntada" loading="lazy"/>
           {isAdmin && (
             <button
               type="button"
@@ -455,6 +458,7 @@ useEffect(() => {
         </div>
       ))}
     </div>
+  )}
 </section>
 
       <section className="music-section section-pad">
