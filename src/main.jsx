@@ -443,7 +443,19 @@ useEffect(() => {
       {photos.map(photo => (
         <div className="gallery-photo" key={photo.name}>
   <img src={photo.url} alt="Foto de la juntada" loading="lazy"/>
-
+          {isAdmin && (
+            <button
+              type="button"
+              onClick={() => deletePhoto(photo.name)}
+              className="delete-photo-button"
+            >
+              ELIMINAR FOTO
+            </button>
+          )}
+        </div>
+      ))}
+    </div>
+          
   {isAdmin && (
     <button
       type="button"
