@@ -272,8 +272,28 @@ async function uploadPhoto(e) {
 
 useEffect(() => {
   if (!session) return;
+
   loadPhotos();
   loadSongs();
+
+  const channel = supabase
+    .channel("song-list-live")
+    .on(
+      "postgres_changes",
+      {
+        event: "*",
+        schema: "public",
+        table: "songs"
+      },
+      () => {
+        loadSongs();
+      }
+    )
+    .subscribe();
+
+  return () => {
+    supabase.removeChannel(channel);
+  };
 }, [session]);
 
   async function confirmAttendance(e) {
