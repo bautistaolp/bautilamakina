@@ -23,6 +23,11 @@ function App() {
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [audioReady, setAudioReady] = useState(false);
   const [photos, setPhotos] = useState([]);
+  const [songs, setSongs] = useState([]);
+const [songTitle, setSongTitle] = useState("");
+const [songArtist, setSongArtist] = useState("");
+const [songsLoading, setSongsLoading] = useState(false);
+const [songSubmitting, setSongSubmitting] = useState(false);
 const [photosLoading, setPhotosLoading] = useState(false);
 const [photoUploading, setPhotoUploading] = useState(false);
   const [adminEmail, setAdminEmail] = useState("");
@@ -163,6 +168,50 @@ async function deletePhoto(fileName) {
       limit: 100,
       sortBy: { column: "created_at", order: "desc" }
     });
+    async function loadSongs() {
+  setSongsLoading(true);
+
+  const { data, error } = await supabase
+    .from("songs")
+    .select("*")
+    .order("created_at", { ascending: true });
+
+  if (error) {
+    showMessage("error", "No se pudieron cargar las canciones.");
+  } else {
+    setSongs(data || []);
+  }
+
+  setSongsLoading(false);
+}
+    async function addSong(e) {
+  e.preventDefault();
+
+  if (!songTitle.trim() || !songArtist.trim()) {
+    return showMessage("error", "Completá la canción y el artista.");
+  }
+
+  setSongSubmitting(true);
+
+  const { error } = await supabase
+    .from("songs")
+    .insert({
+      title: songTitle.trim(),
+      artist: songArtist.trim()
+    });
+
+  setSongSubmitting(false);
+
+  if (error) {
+    return showMessage("error", "No se pudo agregar la canción.");
+  }
+
+  setSongTitle("");
+  setSongArtist("");
+
+  showMessage("success", "¡Canción agregada!");
+  await loadSongs();
+}
 
   if (error) {
     showMessage("error", "No se pudieron cargar las fotos.");
@@ -220,6 +269,7 @@ async function uploadPhoto(e) {
 useEffect(() => {
   if (!session) return;
   loadPhotos();
+  loadSongs();
 }, [session]);
 
   async function confirmAttendance(e) {
