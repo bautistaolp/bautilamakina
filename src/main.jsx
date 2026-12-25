@@ -157,7 +157,7 @@ async function deletePhoto(fileName) {
   showMessage("success", "Foto eliminada correctamente.");
   await loadPhotos();
 }
-  async function loadPhotos() {
+async function loadPhotos() {
   if (!supabase) return;
 
   setPhotosLoading(true);
@@ -168,7 +168,26 @@ async function deletePhoto(fileName) {
       limit: 100,
       sortBy: { column: "created_at", order: "desc" }
     });
-    async function loadSongs() {
+
+  if (error) {
+    showMessage("error", "No se pudieron cargar las fotos.");
+  } else {
+    const loadedPhotos = (data || [])
+      .filter(file => file.name && !file.name.startsWith("."))
+      .map(file => ({
+        name: file.name,
+        url: supabase.storage.from("fotos.").getPublicUrl(file.name).data.publicUrl
+      }));
+
+    setPhotos(loadedPhotos);
+  }
+
+  setPhotosLoading(false);
+}
+
+async function loadSongs() {
+  if (!supabase) return;
+
   setSongsLoading(true);
 
   const { data, error } = await supabase
@@ -184,7 +203,8 @@ async function deletePhoto(fileName) {
 
   setSongsLoading(false);
 }
-    async function addSong(e) {
+
+async function addSong(e) {
   e.preventDefault();
 
   if (!songTitle.trim() || !songArtist.trim()) {
@@ -212,21 +232,6 @@ async function deletePhoto(fileName) {
   showMessage("success", "¡Canción agregada!");
   await loadSongs();
 }
-
-  if (error) {
-    showMessage("error", "No se pudieron cargar las fotos.");
-  } else {
-    const loadedPhotos = (data || [])
-      .filter(file => file.name && !file.name.startsWith("."))
-      .map(file => ({
-        name: file.name,
-        url: supabase.storage.from("fotos.").getPublicUrl(file.name).data.publicUrl
-      }));
-
-    setPhotos(loadedPhotos);
-  }
-
-  setPhotosLoading(false);
 }
 
 async function uploadPhoto(e) {
