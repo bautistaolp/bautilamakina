@@ -320,14 +320,42 @@ useEffect(() => {
       </section>
 
       <section className="gallery-section section-pad">
-        <div className="section-kicker">05 / RECUERDOS</div>
-        <div className="gallery-heading"><h2>ALGUNOS<br/><em>MOMENTOS.</em></h2><p>Este espacio queda listo para las fotos de la juntada.</p></div>
-        <div className="gallery-grid">
-          <div className="gallery-placeholder large"><Camera/><span>FOTO 01</span></div>
-          <div className="gallery-placeholder"><Camera/><span>FOTO 02</span></div>
-          <div className="gallery-placeholder"><Camera/><span>FOTO 03</span></div>
+  <div className="section-kicker">05 / RECUERDOS</div>
+
+  <div className="gallery-heading">
+    <h2>ALGUNOS<br/><em>MOMENTOS.</em></h2>
+    <p>Compartamos las fotos de esta juntada.</p>
+  </div>
+
+  <label className="gallery-upload-button">
+    <Camera size={17}/>
+    {photoUploading ? "SUBIENDO FOTO..." : "COMPARTIR UNA FOTO"}
+    <input
+      type="file"
+      accept="image/jpeg,image/png,image/webp"
+      onChange={uploadPhoto}
+      disabled={photoUploading}
+      hidden
+    />
+  </label>
+
+  {photosLoading ? (
+    <p className="empty-state">Cargando fotos...</p>
+  ) : photos.length === 0 ? (
+    <div className="gallery-placeholder">
+      <Camera/>
+      <span>TODAVÍA NO HAY FOTOS</span>
+    </div>
+  ) : (
+    <div className="gallery-grid">
+      {photos.map(photo => (
+        <div className="gallery-photo" key={photo.name}>
+          <img src={photo.url} alt="Foto de la juntada" loading="lazy"/>
         </div>
-      </section>
+      ))}
+    </div>
+  )}
+</section>
 
       <section className="music-section section-pad">
         <div className="section-kicker">06 / EL AMBIENTE</div>
