@@ -22,6 +22,9 @@ function App() {
   const [message, setMessage] = useState({ type: "", text: "" });
   const [audioPlaying, setAudioPlaying] = useState(false);
   const [audioReady, setAudioReady] = useState(false);
+  const [photos, setPhotos] = useState([]);
+const [photosLoading, setPhotosLoading] = useState(false);
+const [photoUploading, setPhotoUploading] = useState(false);
 
   const countdown = useMemo(() => {
     const distance = Math.max(0, EVENT_DATE.getTime() - now);
@@ -94,6 +97,75 @@ function App() {
     setMessage({ type, text });
     window.setTimeout(() => setMessage({ type: "", text: "" }), 5000);
   }
+  async function loadPhotos() {
+  if (!supabase) return;
+
+  setPhotosLoading(true);
+
+  const { data, error } = await supabase.storage
+    .from("fotos")
+    .list("", {
+      limit: 100,
+      sortBy: { column: "created_at", order: "desc" }
+    });
+
+  if (error) {
+    showMessage("error", "No se pudieron cargar las fotos.");
+  } else {
+    const loadedPhotos = (data || [])
+      .filter(file => file.name && !file.name.startsWith("."))
+      .map(file => ({
+        name: file.name,
+        url: supabase.storage.from("fotos").getPublicUrl(file.name).data.publicUrl
+      }));
+
+    setPhotos(loadedPhotos);
+  }
+
+  setPhotosLoading(false);
+}
+
+async function uploadPhoto(e) {
+  const file = e.target.files?.[0];
+  e.target.value = "";
+
+  if (!file) return;
+
+  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+    return showMessage("error", "Elegí una foto JPG, PNG o WEBP.");
+  }
+
+  if (file.size > 8 * 1024 * 1024) {
+    return showMessage("error", "La foto no puede superar los 8 MB.");
+  }
+
+  if (!supabase || !session) {
+    return showMessage("error", "Esperá a que se conecte la página.");
+  }
+
+  setPhotoUploading(true);
+
+  const extension = file.name.split(".").pop().toLowerCase();
+  const fileName = `${Date.now()}-${crypto.randomUUID()}.${extension}`;
+
+  const { error } = await supabase.storage
+    .from("fotos")
+    .upload(fileName, file, { contentType: file.type });
+
+  setPhotoUploading(false);
+
+  if (error) {
+    return showMessage("error", "No se pudo subir la foto. Intentá otra vez.");
+  }
+
+  showMessage("success", "¡Foto subida correctamente!");
+  await loadPhotos();
+}
+
+useEffect(() => {
+  if (!session) return;
+  loadPhotos();
+}, [session]);
 
   async function confirmAttendance(e) {
     e.preventDefault();
